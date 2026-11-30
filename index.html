@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revlon × SAP — Analyse d’un échec</title>
+<meta name="description" content="Revlon × SAP : quand un déploiement ERP perturbe toute une usine (Oxford, 2018). Analyse d’un échec de transformation digitale. Module Transformation Digitale, ENSAO Oujda.">
+<meta property="og:title" content="Revlon × SAP — Analyse d’un échec">
+<meta property="og:description" content="Quand un déploiement SAP perturbe toute une usine. Oxford, 2018. Module Transformation Digitale, ENSAO Oujda.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14171F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0B0D12;overflow:hidden;font-family:'Inter',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;touch-action:pan-y}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;background:#14171F}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s linear .6s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.slide.from-right{transform:translateX(90px)}
+.slide.from-left{transform:translateX(-90px)}
+.slide *{margin:0;box-sizing:border-box}
+.slide div{display:flex;flex-direction:column}
+.slide h1{line-height:1.1}.slide h2{line-height:1.15}.slide h3{line-height:1.2}.slide p{line-height:1.4}
+.slide b{font-weight:700}
+.slide a{color:inherit;text-decoration:underline;text-decoration-color:#B4321F;text-underline-offset:4px}
+.slide aside{display:none}
+.slide x-shape{display:block}
+.slide x-shape[kind="arrow-right"]{clip-path:polygon(0 32%,60% 32%,60% 0,100% 50%,60% 100%,60% 68%,0 68%)}
+.slide .xi{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.slide .xi svg{width:100%;height:100%}
+.slide .conn{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.slide .embed{border:0;display:block}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:#B4321F;width:0;transition:width .4s ease;z-index:5}
+#notes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(960px,calc(100% - 32px));max-height:38vh;overflow:auto;background:rgba(20,23,31,.96);color:#F7F4EF;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 22px;font-size:17px;line-height:1.55;display:none;z-index:6}
+#notes.show{display:block}
+#notes .h{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#E8705A;margin-bottom:8px}
+#hint{position:fixed;right:14px;bottom:14px;color:rgba(247,244,239,.55);font-size:12px;z-index:4;transition:opacity .6s}
+@media (prefers-reduced-motion: reduce){.slide,.slide.active{transition:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide" id="v2-cover" data-transition="magic" style="background:#14171F;color:#F7F4EF;font-family:'Inter', Arial, sans-serif;padding:128px">
+<iframe class="embed" title="Animation du convoyeur" sandbox="allow-scripts" style="position:absolute;left:960px;top:0px;width:960px;height:1080px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+var M=&#x27;jam&#x27;;
+var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=960,H=1080;
+function rs(){var d=window.devicePixelRatio||1;W=c.clientWidth||960;H=c.clientHeight||1080;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+rs();window.addEventListener(&#x27;resize&#x27;,rs);
+var off=0,last=0,t0=0,S=200,BW=104,BH=76;
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath()}
+function fr(now){if(!t0){t0=now;last=now}
+var dt=Math.min(0.05,(now-last)/1000);last=now;
+var T=((now-t0)/1000)%8,sp=1,jam=false,a=1;
+if(M===&#x27;jam&#x27;){if(T&gt;=4){if(4.5&gt;T){sp=1-(T-4)/0.5;jam=true}else if(7&gt;T){sp=0;jam=true}else{a=Math.min(1,Math.abs(T-7.5)*2)}}}
+off+=sp*70*dt;
+g.clearRect(0,0,W,H);
+var by=H*0.64,gx=W*0.5,x0=60,x1=W-20;
+if(jam){var gr=g.createRadialGradient(gx,by-60,10,gx,by-60,420);gr.addColorStop(0,&#x27;rgba(232,112,90,0.22)&#x27;);gr.addColorStop(1,&#x27;rgba(232,112,90,0)&#x27;);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+g.fillStyle=&#x27;rgba(255,255,255,0.06)&#x27;;g.fillRect(0,by+170,W,2);
+g.fillStyle=&#x27;#262B37&#x27;;g.fillRect(x0+40,by+28,12,140);g.fillRect(x1-60,by+28,12,140);
+g.fillStyle=&#x27;#2E3442&#x27;;rr(x0,by,x1-x0,28,14);g.fill();
+var n=Math.floor((x1-x0-28)/56),st=(x1-x0-28)/n,an=off/10;
+for(var i=0;n&gt;=i;i++){var rx=x0+14+i*st,ry=by+14;g.fillStyle=&#x27;#4A5164&#x27;;g.beginPath();g.arc(rx,ry,9,0,6.2832);g.fill();g.strokeStyle=&#x27;#1B1F2A&#x27;;g.lineWidth=2;g.beginPath();g.moveTo(rx-Math.cos(an)*7,ry-Math.sin(an)*7);g.lineTo(rx+Math.cos(an)*7,ry+Math.sin(an)*7);g.stroke()}
+var cnt=Math.ceil((W+2*S)/S),L=cnt*S,near=-1,nd=1e9,xs=[];
+for(var i=0;cnt&gt;i;i++){var x=((i*S+off)%L)-S;xs.push(x);var dd=Math.abs(x+BW/2-gx);if(nd&gt;dd){nd=dd;near=i}}
+g.globalAlpha=a;
+for(var i=0;cnt&gt;i;i++){var x=xs[i];if(x0-BW&gt;x)continue;if(x&gt;x1)continue;var red=jam?(i===near):false;
+g.fillStyle=&#x27;rgba(0,0,0,0.3)&#x27;;rr(x+8,by-6,BW,8,4);g.fill();
+g.fillStyle=red?&#x27;#E8705A&#x27;:&#x27;#E9E2D6&#x27;;rr(x,by-BH,BW,BH,10);g.fill();
+g.fillStyle=red?&#x27;#B4321F&#x27;:&#x27;#CFC5B4&#x27;;g.fillRect(x+BW/2-9,by-BH,18,BH)}
+g.globalAlpha=1;
+g.fillStyle=&#x27;#3A4150&#x27;;g.fillRect(gx-BW/2-30,by-210,14,210);g.fillRect(gx+BW/2+16,by-210,14,210);rr(gx-BW/2-36,by-226,BW+72,22,8);g.fill();
+var lc=jam?&#x27;#E8705A&#x27;:&#x27;#6FCF97&#x27;,pl=jam?(0.55+0.45*Math.sin(now/110)):1;
+g.globalAlpha=pl;g.fillStyle=lc;g.beginPath();g.arc(gx,by-262,16,0,6.2832);g.fill();g.globalAlpha=1;
+if(jam){var k=((now/1000)%1.2)/1.2;g.strokeStyle=&#x27;rgba(232,112,90,&#x27;+((1-k)*0.8)+&#x27;)&#x27;;g.lineWidth=4;g.beginPath();g.arc(gx,by-BH/2,64+k*150,0,6.2832);g.stroke()}
+if(M===&#x27;flow&#x27;){if(36&gt;nd){var k2=1-nd/36;g.strokeStyle=&#x27;rgba(111,207,151,&#x27;+(k2*0.7)+&#x27;)&#x27;;g.lineWidth=4;g.beginPath();g.arc(gx,by-BH/2,74+(1-k2)*50,0,6.2832);g.stroke()}}
+requestAnimationFrame(fr)}
+requestAnimationFrame(fr);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p data-build-in="rise 1 auto" style="position:absolute;left:128px;top:236px;width:820px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#E8705A">Transformation digitale · ENSAO Oujda</p>
+<h1 data-build-in="rise 2 auto" style="position:absolute;left:128px;top:288px;width:860px;font-size:104px;font-weight:800;line-height:1.02;letter-spacing:-2px;color:#F7F4EF">Revlon × SAP</h1>
+<p data-build-in="rise 3 auto" style="position:absolute;left:128px;top:430px;width:780px;font-size:44px;font-weight:600;line-height:1.25;color:#F7F4EF">Quand un déploiement SAP perturbe toute une usine</p>
+<p data-build-in="pop 4 auto" style="position:absolute;left:128px;top:620px;width:600px;font-size:28px;font-weight:600;color:#F7F4EF;background:#B4321F;padding:14px 28px;border-radius:999px">Oxford, 2018 · Analyse d’un échec</p>
+<p data-build-in="fade 5 auto" style="position:absolute;left:128px;top:760px;width:780px;font-size:24px;line-height:1.5;color:#D6D0C5">BOUAZZAOUI Younes · [Membre 2] · [Membre 3] · [Membre 4] · [Membre 5]</p>
+<p data-build-in="fade 6 auto" style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#9A958C">Module Transformation Digitale · MGSI3 · Pr. Asmae EL MEZOUARI · 2026–2027</p>
+<aside>[Younes] Bonjour à tous. Quand on pense à Revlon, on pense surtout au maquillage, aux parfums et aux produits de beauté. Mais derrière ces produits, il y a aussi des usines, des stocks, des commandes et toute une chaîne logistique à gérer. Ce qu’on voit à droite, c’est un peu notre histoire : une chaîne qui tourne… puis qui se bloque.</aside>
+</section>
+<section class="slide" id="v3-accroche" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Ce qui a mal tourné</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Un nouvel ERP, des commandes bloquées</h2>
+<p data-build-in="pop 1 auto" style="position:absolute;left:128px;top:290px;width:1200px;font-size:200px;font-weight:800;line-height:1;letter-spacing:-6px;color:#B4321F">≈ 64 M$</p>
+<p data-build-in="rise 2 auto" style="position:absolute;left:128px;top:510px;width:1150px;font-size:36px;line-height:1.35;color:#3B404D">de ventes que Revlon n’a pas pu livrer en 2018, à cause de la mise en service de son nouvel ERP aux États-Unis.</p>
+<div data-build-in="rise 3 auto" style="position:absolute;left:128px;top:690px;width:1664px;display:flex;flex-direction:column;gap:8px;background:#171A22;padding:32px 48px;border-radius:24px">
+<p style="font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#E8705A">Notre question</p>
+<p style="font-size:40px;font-weight:700;line-height:1.25;color:#F7F4EF">Comment un projet censé améliorer les opérations de Revlon a-t-il fini par perturber sa production ?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">BOUAZZAOUI Younes</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, rapport annuel 10-K 2018 · 02</p>
+<aside>[Younes] En 2018, Revlon met en service un nouvel ERP SAP dans ses opérations américaines. L’objectif, c’était de mieux faire fonctionner l’entreprise. Sauf qu’à son usine d’Oxford, en Caroline du Nord, ça a provoqué l’effet inverse : la production est perturbée et certaines commandes ne peuvent plus être livrées. Sur l’année, Revlon estime elle-même à environ 64 millions de dollars les ventes qu’elle n’a pas pu réaliser à cause de ça. Alors, qu’est-ce qui s’est passé ? Et surtout, qu’est-ce que ça nous apprend sur la manière de piloter une transformation digitale ?</aside>
+</section>
+<section class="slide" id="v3-entreprise" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">L’entreprise</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Revlon, c’est aussi des usines</h2>
+<div data-build-in="left 1 auto" style="position:absolute;left:128px;top:320px;width:344px;display:flex;flex-direction:column;gap:14px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg></span></div>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#171A22">Production</h3>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Des usines, dont celle d’Oxford</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 2 auto" style="position:absolute;left:492px;top:410px;width:56px;height:28px;background:#B4321F"></x-shape>
+<div data-build-in="left 3 auto" style="position:absolute;left:568px;top:320px;width:344px;display:flex;flex-direction:column;gap:14px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span></div>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#171A22">Stocks</h3>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Matières premières et produits finis</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 4 auto" style="position:absolute;left:932px;top:410px;width:56px;height:28px;background:#B4321F"></x-shape>
+<div data-build-in="left 5 auto" style="position:absolute;left:1008px;top:320px;width:344px;display:flex;flex-direction:column;gap:14px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span></div>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#171A22">Commandes</h3>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Planifiées et traitées chaque jour</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 6 auto" style="position:absolute;left:1372px;top:410px;width:56px;height:28px;background:#B4321F"></x-shape>
+<div data-build-in="left 7 auto" style="position:absolute;left:1448px;top:320px;width:344px;display:flex;flex-direction:column;gap:14px;background:#171A22;border-radius:24px;padding:32px">
+<div style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#3A2A28;border-radius:50%"><span class="xi" style="color:#E8705A;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#F7F4EF">Livraisons</h3>
+<p style="font-size:24px;line-height:1.4;color:#D6D0C5">Vers les grands distributeurs</p>
+</div>
+<p data-build-in="rise 8 auto" style="position:absolute;left:128px;top:640px;width:1500px;font-size:40px;font-weight:700;line-height:1.3;color:#171A22">À Oxford, tout est lié : un blocage dans la production ou les commandes se propage vite à toute la chaîne.</p>
+<p data-build-in="fade 9 auto" style="position:absolute;left:128px;top:820px;width:1500px;font-size:28px;line-height:1.4;color:#3B404D">Revlon produit à Oxford « une part substantielle » de ses produits.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">BOUAZZAOUI Younes</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, rapport annuel 10-K 2017 · 03</p>
+<aside>[Younes] Derrière ses marques, Revlon gère des usines, des stocks et des livraisons vers de grands distributeurs. Et l’usine d’Oxford, en Caroline du Nord, n’est pas un petit site : dans son rapport annuel, Revlon écrit qu’elle y produit une part substantielle de ses produits. Et là-bas, tout est étroitement lié : si la production ou la gestion des commandes bloque, ça se propage très vite à toute la chaîne, jusqu’au client. Retenez bien ça, c’est la clé du cas. On sait maintenant ce qui a mal tourné. Mais pour comprendre pourquoi, il faut revenir un peu en arrière, au moment où Revlon a lancé sa transformation. Je laisse la parole à [Membre 2].</aside>
+</section>
+<section class="slide" id="v3-contexte" data-transition="push" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Le contexte</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Un chantier SAP déjà lancé, puis un rachat</h2>
+<div data-build-in="fade 1 auto" style="position:absolute;left:128px;top:320px;width:480px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5F6473">Avant 2014</p>
+<div style="display:grid;grid-template-columns:repeat(7, 48px);gap:12px">
+<div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div>
+<div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div>
+<div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div><div style="height:48px;background:#C9BFAE;border-radius:8px"></div>
+</div>
+<p style="font-size:32px;font-weight:700;line-height:1.3;color:#171A22">21 ERP différents dans le groupe</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 2 auto" style="position:absolute;left:640px;top:420px;width:72px;height:36px;background:#B4321F"></x-shape>
+<div data-build-in="pop 3 auto" style="position:absolute;left:744px;top:320px;width:460px;display:flex;flex-direction:column;gap:10px;background:#171A22;border-radius:24px;padding:40px">
+<p style="font-size:24px;font-weight:700;color:#E8705A">2014</p>
+<p style="font-size:44px;font-weight:800;line-height:1.15;color:#F7F4EF">Un seul ERP : SAP</p>
+<p style="font-size:24px;line-height:1.4;color:#D6D0C5">Pour faire tourner tout le groupe sur le même système</p>
+</div>
+<p data-build-in="fade 4 auto" style="position:absolute;left:1222px;top:380px;width:60px;font-size:72px;font-weight:800;line-height:1;text-align:center;color:#B4321F">+</p>
+<div data-build-in="pop 5 auto" style="position:absolute;left:1300px;top:320px;width:492px;display:flex;flex-direction:column;gap:10px;background:#FFFDF9;border:2px solid #B4321F;border-radius:24px;padding:40px">
+<p style="font-size:24px;font-weight:700;color:#B4321F">Septembre 2016</p>
+<p style="font-size:44px;font-weight:800;line-height:1.15;color:#171A22">Elizabeth Arden</p>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Rachetée ≈ 870 M$, elle arrive avec un autre ERP : JD Edwards (Oracle)</p>
+</div>
+<p data-build-in="rise 6 auto" style="position:absolute;left:128px;top:690px;width:1600px;font-size:40px;font-weight:700;line-height:1.3;color:#171A22">Le rachat n’a pas lancé le projet SAP. Il a ajouté un défi d’intégration à un chantier déjà complexe.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 2]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:1000px;font-size:24px;text-align:right;color:#5F6473">Sources : Lachman v. Revlon (2020) · FashionNetwork (2016) · 04</p>
+<aside>[Membre 2] Pour comprendre, il faut remonter avant 2018. Avant 2014, le groupe Revlon utilisait 21 ERP différents. En 2014, d’après les documents du procès des investisseurs, il décide de tout passer sur un seul système : SAP. Revlon parle elle-même d’un ERP SAP « à l’échelle de toute l’entreprise ». Donc le projet était déjà en route quand, en 2016, Revlon rachète Elizabeth Arden pour environ 870 millions de dollars. Et Elizabeth Arden, elle, tournait sur un autre ERP, JD Edwards d’Oracle. Attention : ce n’est pas le rachat qui a lancé SAP. Le rachat a simplement ajouté un gros défi d’intégration à un chantier qui était déjà compliqué.</aside>
+</section>
+<section class="slide" id="v3-objectifs" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">L’objectif</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">L’objectif : relier toutes les opérations</h2>
+<p style="position:absolute;left:128px;top:236px;width:1664px;font-size:32px;line-height:1.35;color:#3B404D">Une ambition cohérente. C’est la mise en service qui a posé problème.</p>
+<svg class="conn" data-build-in="fade 2 auto" viewBox="0 0 1920 1080" aria-hidden="true"><line x1="620" y1="392" x2="866" y2="543" stroke="#B4321F" stroke-width="3" stroke-linecap="round"/></svg>
+<svg class="conn" data-build-in="fade 2 auto" viewBox="0 0 1920 1080" aria-hidden="true"><line x1="620" y1="762" x2="861" y2="647" stroke="#B4321F" stroke-width="3" stroke-linecap="round"/></svg>
+<svg class="conn" data-build-in="fade 2 auto" viewBox="0 0 1920 1080" aria-hidden="true"><line x1="1300" y1="392" x2="1054" y2="543" stroke="#B4321F" stroke-width="3" stroke-linecap="round"/></svg>
+<svg class="conn" data-build-in="fade 2 auto" viewBox="0 0 1920 1080" aria-hidden="true"><line x1="1300" y1="762" x2="1059" y2="647" stroke="#B4321F" stroke-width="3" stroke-linecap="round"/></svg>
+<svg class="conn" data-build-in="fade 2 auto" viewBox="0 0 1920 1080" aria-hidden="true"><line x1="960" y1="760" x2="960" y2="710" stroke="#B4321F" stroke-width="3" stroke-linecap="round"/></svg>
+<div data-build-in="pop 1 auto" style="position:absolute;left:850px;top:490px;width:220px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#171A22;border-radius:50%">
+<p style="font-size:56px;font-weight:800;line-height:1;color:#F7F4EF">SAP</p>
+<p style="font-size:24px;color:#E8705A">un seul système</p>
+</div>
+<div data-build-in="rise 3 auto" style="position:absolute;left:300px;top:330px;width:320px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:24px">
+<h3 style="font-size:32px;font-weight:700;color:#171A22">Planification</h3>
+<p style="font-size:24px;color:#3B404D">Prévoir quoi produire</p>
+</div>
+<div data-build-in="rise 4 auto" style="position:absolute;left:300px;top:700px;width:320px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:24px">
+<h3 style="font-size:32px;font-weight:700;color:#171A22">Production</h3>
+<p style="font-size:24px;color:#3B404D">Fabriquer à l’usine</p>
+</div>
+<div data-build-in="rise 5 auto" style="position:absolute;left:1300px;top:330px;width:320px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:24px">
+<h3 style="font-size:32px;font-weight:700;color:#171A22">Stocks</h3>
+<p style="font-size:24px;color:#3B404D">Savoir ce qu’on a</p>
+</div>
+<div data-build-in="rise 6 auto" style="position:absolute;left:1300px;top:700px;width:320px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:24px">
+<h3 style="font-size:32px;font-weight:700;color:#171A22">Distribution</h3>
+<p style="font-size:24px;color:#3B404D">Livrer les clients</p>
+</div>
+<div data-build-in="rise 7 auto" style="position:absolute;left:800px;top:760px;width:320px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:24px">
+<h3 style="font-size:32px;font-weight:700;text-align:center;color:#171A22">Finance</h3>
+<p style="font-size:24px;text-align:center;color:#3B404D">Facturer et suivre</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 2]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">05</p>
+<aside>[Membre 2] Avec SAP, Revlon voulait mieux relier ses opérations : la planification, la production, les stocks, la distribution et la finance, tout dans un seul système. Sur le papier, c’est une très bonne idée, et c’était cohérent avec les besoins de l’entreprise. Le problème n’est pas venu de l’objectif. Il est venu de la mise en service. Regardons les dates.</aside>
+</section>
+<section class="slide" id="v3-chrono" data-transition="fade" style="background:#EEE8DE;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Chronologie</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Les dates qui expliquent le cas</h2>
+<div data-build-in="left 1 auto" style="position:absolute;left:128px;top:423px;width:1664px;height:4px;background:#C9BFAE"></div>
+<div data-build-in="rise 2 auto" style="position:absolute;left:128px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#171A22">2014</p>
+<div style="width:28px;height:28px;background:#171A22;border-radius:50%"></div>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Revlon choisit SAP pour remplacer ses 21 ERP</p>
+</div>
+<div data-build-in="rise 3 auto" style="position:absolute;left:369px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#171A22">Sept. 2016</p>
+<div style="width:28px;height:28px;background:#171A22;border-radius:50%"></div>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Rachat d’Elizabeth Arden, ≈ 870 M$</p>
+</div>
+<div data-build-in="rise 4 auto" style="position:absolute;left:610px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#B4321F">Févr. 2018</p>
+<div style="width:28px;height:28px;background:#B4321F;border-radius:50%;box-shadow:0px 0px 0px 8px rgba(180,50,31,0.20)"></div>
+<p style="font-size:24px;line-height:1.4;color:#171A22"><b>SAP démarre à Oxford.</b> La production est perturbée</p>
+</div>
+<div data-build-in="rise 5 auto" style="position:absolute;left:851px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#B4321F">Mars 2018</p>
+<div style="width:28px;height:28px;background:#B4321F;border-radius:50%;box-shadow:0px 0px 0px 8px rgba(180,50,31,0.20)"></div>
+<p style="font-size:24px;line-height:1.4;color:#171A22">Rapport annuel 2017 : Revlon signale les perturbations à Oxford</p>
+</div>
+<div data-build-in="rise 6 auto" style="position:absolute;left:1092px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#171A22">Mai 2018</p>
+<div style="width:28px;height:28px;background:#171A22;border-radius:50%"></div>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Résultats du 1er trimestre : production rétablie début avril, selon la direction</p>
+</div>
+<div data-build-in="rise 7 auto" style="position:absolute;left:1333px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#B4321F">Mars 2019</p>
+<div style="width:28px;height:28px;background:#B4321F;border-radius:50%;box-shadow:0px 0px 0px 8px rgba(180,50,31,0.20)"></div>
+<p style="font-size:24px;line-height:1.4;color:#171A22">Rapport annuel en retard, contrôle interne défaillant</p>
+</div>
+<div data-build-in="rise 8 auto" style="position:absolute;left:1574px;top:360px;width:218px;display:flex;flex-direction:column;gap:16px">
+<p style="font-size:32px;font-weight:800;line-height:1.1;color:#2D5F7A">Déc. 2019</p>
+<div style="width:28px;height:28px;background:#2D5F7A;border-radius:50%"></div>
+<p style="font-size:24px;line-height:1.4;color:#3B404D">Contrôles internes de nouveau jugés efficaces</p>
+</div>
+<div data-build-in="fade 9 auto" style="position:absolute;left:128px;top:780px;width:1500px;display:flex;flex-direction:row;align-items:center;gap:16px">
+<div style="width:20px;height:20px;background:#B4321F;border-radius:50%"></div>
+<p style="font-size:24px;color:#3B404D">En rouge : les moments où le problème devient visible de l’extérieur</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 2]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:1000px;font-size:24px;text-align:right;color:#5F6473">Sources : Revlon, 10-K 2017, 2018 et 2019 · Lachman v. Revlon (2020) · 06</p>
+<aside>[Membre 2] Voici les dates clés. 2014 : Revlon choisit SAP. 2016 : le rachat d’Elizabeth Arden. En février 2018, SAP démarre aux États-Unis, et l’usine d’Oxford est tout de suite perturbée. Dès mars, dans son rapport annuel 2017, Revlon le signale publiquement. En mai, aux résultats du premier trimestre, la direction explique que la production est revenue à la normale début avril. C’est d’ailleurs aussi en mai 2018 que Debra Perelman devient PDG : l’entreprise change de direction en plein milieu de la crise. En mars 2019, le rapport annuel sort en retard, avec un problème de contrôle interne. Et fin 2019, Revlon dit avoir tout corrigé. Voilà le contexte dans lequel SAP a été déployé. Maintenant, voyons concrètement ce qui s’est passé dans l’usine d’Oxford. [Membre 3], à toi.</aside>
+</section>
+<section class="slide" id="v3-bascule" data-transition="push" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Le déploiement</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Février 2018 : la bascule à Oxford</h2>
+<p data-build-in="rise 1 auto" style="position:absolute;left:128px;top:300px;width:800px;font-size:80px;font-weight:800;line-height:1.05;letter-spacing:-2px;color:#B4321F">Février 2018</p>
+<p data-build-in="rise 2 auto" style="position:absolute;left:128px;top:404px;width:800px;font-size:32px;line-height:1.35;color:#3B404D">Le nouvel ERP démarre aux États-Unis.</p>
+<div data-build-in="left 3 auto" style="position:absolute;left:128px;top:490px;width:780px;display:flex;flex-direction:row;align-items:start;gap:20px">
+<div style="width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span></div>
+<p style="flex:1;font-size:32px;line-height:1.35;color:#171A22">Des difficultés touchent la fabrication de certains produits.</p>
+</div>
+<div data-build-in="left 4 auto" style="position:absolute;left:128px;top:620px;width:780px;display:flex;flex-direction:row;align-items:start;gap:20px">
+<div style="width:56px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span></div>
+<p style="flex:1;font-size:32px;line-height:1.35;color:#171A22">Des commandes de grands distributeurs ne sont plus traitées normalement.</p>
+</div>
+<div data-build-in="pop 5 auto" style="position:absolute;left:980px;top:300px;width:812px;display:flex;flex-direction:column;gap:18px;background:#171A22;border-radius:24px;padding:48px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#E8705A">10 mai 2018 · résultats du 1er trimestre</p>
+<p style="font-size:44px;font-weight:700;line-height:1.25;color:#F7F4EF">« Nous comptons gérer sans faille la situation SAP à Oxford. »</p>
+<p style="font-size:24px;line-height:1.4;color:#B8B2A7">Un dirigeant de Revlon, trois mois après le début des perturbations (traduit)</p>
+</div>
+<p data-build-in="rise 6 auto" style="position:absolute;left:128px;top:790px;width:1664px;font-size:40px;font-weight:800;line-height:1.3;color:#B4321F">Le problème dépasse déjà le service informatique.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 3]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:1000px;font-size:24px;text-align:right;color:#5F6473">Sources : Revlon, 10-K 2017 · Lachman v. Revlon (2020) · 07</p>
+<aside>[Membre 3] En février 2018, le nouvel ERP démarre aux États-Unis. Très vite, l’usine d’Oxford n’arrive plus à fabriquer certaines quantités de produits finis, et Revlon ne peut plus livrer normalement plusieurs grands distributeurs américains. Ce n’est pas nous qui le disons : c’est écrit dans le rapport annuel publié en mars 2018. Et regardez ce que dit un dirigeant de Revlon le 10 mai, lors des résultats du premier trimestre : il compte gérer « sans faille » la situation à Oxford. Sauf que les perturbations ont commencé trois mois plus tôt. À ce stade, ce n’est déjà plus un simple problème informatique.</aside>
+</section>
+<section class="slide" id="v3-propagation" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">L’incident</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Comment le problème s’est propagé</h2>
+<div data-build-in="left 1 auto" style="position:absolute;left:128px;top:320px;width:340px;display:flex;flex-direction:column;gap:12px;background:#171A22;border-radius:24px;padding:32px">
+<p style="font-size:24px;font-weight:600;color:#E8705A">Système</p>
+<p style="font-size:32px;font-weight:600;line-height:1.3;color:#F7F4EF">Mise en service du nouvel ERP</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 2 auto" style="position:absolute;left:486px;top:410px;width:64px;height:32px;background:#B4321F"></x-shape>
+<div data-build-in="left 3 auto" style="position:absolute;left:569px;top:320px;width:340px;display:flex;flex-direction:column;gap:12px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<p style="font-size:24px;font-weight:600;color:#B4321F">Usine</p>
+<p style="font-size:32px;font-weight:600;line-height:1.3;color:#171A22">Production perturbée</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 4 auto" style="position:absolute;left:927px;top:410px;width:64px;height:32px;background:#B4321F"></x-shape>
+<div data-build-in="left 5 auto" style="position:absolute;left:1010px;top:320px;width:340px;display:flex;flex-direction:column;gap:12px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<p style="font-size:24px;font-weight:600;color:#B4321F">Commandes</p>
+<p style="font-size:32px;font-weight:600;line-height:1.3;color:#171A22">Impossibles à honorer normalement</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="left 6 auto" style="position:absolute;left:1368px;top:410px;width:64px;height:32px;background:#B4321F"></x-shape>
+<div data-build-in="pop 7 auto" style="position:absolute;left:1451px;top:320px;width:340px;display:flex;flex-direction:column;gap:12px;background:#B4321F;border-radius:24px;padding:32px;box-shadow:0px 24px 60px rgba(180,50,31,0.30)">
+<p style="font-size:24px;font-weight:600;color:#F7E3DE">Clients et résultats</p>
+<p style="font-size:32px;font-weight:600;line-height:1.3;color:#FFFDF9">Retards de livraison et coûts en plus</p>
+</div>
+<p data-build-in="rise 8 auto" style="position:absolute;left:128px;top:620px;width:1600px;font-size:40px;font-weight:800;line-height:1.3;color:#171A22">Un problème informatique devient un problème opérationnel, puis commercial.</p>
+<div data-build-in="fade 9 auto" style="position:absolute;left:128px;top:760px;width:1664px;display:flex;flex-direction:row;align-items:center;gap:20px;background:#EEE8DE;border-radius:20px;padding:24px 32px">
+<span class="xi" style="color:#171A22;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#171A22">Fin 2018, l’usine tourne au niveau d’avant SAP, mais les distributeurs n’ont pas encore retrouvé tous leurs stocks.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 3]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, 10-K 2018 · 08</p>
+<aside>[Membre 3] Concrètement, voilà comment ça s’est propagé. On met en service le nouvel ERP. À l’usine, la production est perturbée. Du coup, certaines commandes ne peuvent plus être honorées normalement. Et au bout de la chaîne, ce sont des retards de livraison pour les clients et des coûts en plus pour Revlon. Un problème informatique devient un problème opérationnel, puis commercial. Et ça dure : fin 2018, l’usine tourne de nouveau normalement, mais les stocks chez les distributeurs ne sont toujours pas complètement reconstitués.</aside>
+</section>
+<section class="slide" id="v3-consequences" data-transition="fade" style="background:#14171F;color:#F7F4EF;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#E8705A">Les conséquences</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#F7F4EF">Un impact mesurable sur l’activité</h2>
+<div data-build-in="pop 1 auto" style="position:absolute;left:128px;top:290px;width:800px;display:flex;flex-direction:column;gap:16px;border-top:4px solid #E8705A;padding:28px 0px 0px 0px">
+<p style="align-self:start;font-size:24px;font-weight:700;color:#14171F;background:#E8705A;padding:6px 18px;border-radius:999px">Manque à gagner</p>
+<p style="font-size:150px;font-weight:800;line-height:1;letter-spacing:-4px;color:#E8705A">≈ 64 M$</p>
+<p style="font-size:32px;line-height:1.35;color:#D6D0C5">de ventes non réalisées en 2018 : des commandes que Revlon n’a pas pu livrer</p>
+</div>
+<div data-build-in="pop 2 auto" style="position:absolute;left:992px;top:290px;width:800px;display:flex;flex-direction:column;gap:16px;border-top:4px solid #F7F4EF;padding:28px 0px 0px 0px">
+<p style="align-self:start;font-size:24px;font-weight:700;color:#14171F;background:#F7F4EF;padding:6px 18px;border-radius:999px">Coûts en plus</p>
+<p style="font-size:150px;font-weight:800;line-height:1;letter-spacing:-4px;color:#F7F4EF">53,6 M$</p>
+<p style="font-size:32px;line-height:1.35;color:#D6D0C5">de charges supplémentaires en 2018, surtout pour rétablir le service aux clients</p>
+</div>
+<p data-build-in="fade 3 auto" style="position:absolute;left:128px;top:660px;width:1664px;font-size:24px;color:#9A958C">Deux chiffres différents : l’un est un manque à gagner, l’autre une dépense. On ne les additionne pas.</p>
+<div data-build-in="rise 4 auto" style="position:absolute;left:128px;top:740px;width:800px;display:flex;flex-direction:row;align-items:center;gap:24px;border-top:1px solid #3A3F4B;padding:24px 0px 0px 0px">
+<p style="font-size:44px;font-weight:800;color:#F7F4EF">−6,9 %</p>
+<p style="flex:1;font-size:24px;line-height:1.4;color:#D6D0C5">pour l’action après l’annonce du 18 mars 2019</p>
+</div>
+<div data-build-in="rise 5 auto" style="position:absolute;left:992px;top:740px;width:800px;display:flex;flex-direction:row;align-items:center;gap:24px;border-top:1px solid #3A3F4B;padding:24px 0px 0px 0px">
+<p style="font-size:44px;font-weight:800;color:#F7F4EF">Retard</p>
+<p style="flex:1;font-size:24px;line-height:1.4;color:#D6D0C5">du rapport annuel 2018, publié avec une faiblesse du contrôle interne</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#9A958C">[Membre 3]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:1000px;font-size:24px;text-align:right;color:#9A958C">Sources : Revlon, 10-K 2018 · Lachman v. Revlon (2020) · 09</p>
+<aside>[Membre 3] Les chiffres viennent de Revlon elle-même, dans son rapport annuel 2018. Environ 64 millions de dollars de ventes non réalisées, parce que des commandes n’ont pas pu être livrées. Et 53,6 millions de dollars de charges en plus, surtout pour rétablir le service aux clients. Attention, ce sont deux choses différentes : un manque à gagner et une dépense, on ne les additionne pas. Ensuite, le 18 mars 2019, Revlon annonce que son rapport annuel sera en retard et qu’elle a un problème de contrôle interne : l’action perd environ 6,9 %. Les conséquences sont claires. Mais les chiffres ne nous disent pas encore pourquoi le projet a dérapé. [Membre 4], à toi.</aside>
+</section>
+<section class="slide" id="v3-risques" data-transition="push" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Faiblesse 1 sur 3</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">1. Des risques insuffisamment évalués</h2>
+<p style="position:absolute;left:128px;top:240px;width:520px;font-size:24px;font-weight:600;color:#2D5F7A;background:#DCE8EE;padding:8px 20px;border-radius:999px">Axe : stratégie et gouvernance</p>
+<div data-build-in="rise 1 auto" style="position:absolute;left:128px;top:320px;width:1000px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:40px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#B4321F">Ce que Revlon reconnaît</p>
+<p style="font-size:36px;font-weight:700;line-height:1.3;color:#171A22">« Pas de processus continu et efficace d’évaluation des risques » pour les contrôles touchés par le nouvel ERP.</p>
+<p style="font-size:24px;line-height:1.4;color:#5F6473">Rapport annuel 10-K 2018 (traduit)</p>
+</div>
+<div data-build-in="rise 2 auto" style="position:absolute;left:128px;top:650px;width:1000px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2D5F7A">Ce que ça nous apprend</p>
+<p style="font-size:32px;line-height:1.4;color:#171A22">Vérifier que le logiciel marche ne suffit pas. Il faut aussi prévoir ce qui se passe si la production ou les contrôles décrochent.</p>
+</div>
+<div data-build-in="pop 3 auto" style="position:absolute;left:1192px;top:320px;width:600px;display:flex;flex-direction:column;gap:12px;background:#171A22;border-radius:24px;padding:40px">
+<p style="font-size:24px;font-weight:700;color:#E8705A">D’après la plainte des investisseurs</p>
+<p style="font-size:180px;font-weight:800;line-height:1;letter-spacing:-4px;color:#F7F4EF">4</p>
+<p style="font-size:32px;line-height:1.3;color:#F7F4EF">reports du démarrage avant février 2018</p>
+<p style="font-size:24px;line-height:1.4;color:#B8B2A7;border-top:1px solid #3A3F4B;padding:16px 0px 0px 0px">Allégations non prouvées : la plainte a été rejetée par le tribunal en 2020.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 4]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:1000px;font-size:24px;text-align:right;color:#5F6473">Sources : Revlon, 10-K 2018 · Lachman v. Revlon (2020) · 10</p>
+<aside>[Membre 4] Pour expliquer pourquoi, on s’appuie sur ce que Revlon a reconnu elle-même dans son rapport annuel. Elle identifie trois faiblesses. La première : elle n’a pas évalué correctement les risques liés au nouvel ERP. Il y a aussi un détail intéressant : d’après la plainte des investisseurs, le démarrage aurait été reporté quatre fois avant février 2018. Mais attention, ce sont des allégations : la plainte a été rejetée en 2020, donc on ne peut pas le présenter comme un fait prouvé. Ce qu’on en retient : avant une mise en production, il ne suffit pas de vérifier que le logiciel marche. Il faut aussi prévoir ce qui se passe si la production ou les contrôles décrochent.</aside>
+</section>
+<section class="slide" id="v3-equipes" data-transition="push" style="background:#EEE8DE;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Faiblesse 2 sur 3</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">2. Des équipes pas assez préparées</h2>
+<p style="position:absolute;left:128px;top:240px;width:560px;font-size:24px;font-weight:600;color:#2D5F7A;background:#DCE8EE;padding:8px 20px;border-radius:999px">Axe : organisation et compétences</p>
+<div data-build-in="pop 1 auto" style="position:absolute;left:128px;top:320px;width:1664px;display:flex;flex-direction:row;align-items:center;gap:40px;background:#171A22;border-radius:24px;padding:48px">
+<div style="width:120px;height:120px;flex:none;display:flex;align-items:center;justify-content:center;background:#3A2A28;border-radius:50%"><span class="xi" style="color:#E8705A;width:64px;height:64px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#E8705A">Ce que Revlon reconnaît</p>
+<p style="font-size:40px;font-weight:700;line-height:1.3;color:#F7F4EF">« Pas assez de personnel compétent et formé », qui comprenne ses responsabilités de contrôle et en réponde.</p>
+<p style="font-size:24px;color:#B8B2A7">Rapport annuel 10-K 2018 (traduit)</p>
+</div>
+</div>
+<div data-build-in="rise 2 auto" style="position:absolute;left:128px;top:680px;width:800px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#B4321F">Ce que ça veut dire</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Le problème n’est pas l’absence de formation : il n’y avait pas assez de personnes formées et clairement responsables des contrôles.</p>
+</div>
+<div data-build-in="rise 3 auto" style="position:absolute;left:992px;top:680px;width:800px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2D5F7A">Ce que ça nous apprend</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Une transformation ne repose pas que sur l’informatique : les métiers doivent être formés à leur nouveau rôle avant la bascule.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 4]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, 10-K 2018 · 11</p>
+<aside>[Membre 4] Deuxième faiblesse : les équipes. Revlon reconnaît qu’elle n’avait pas assez de personnel compétent et formé, dans les opérations américaines touchées par l’ERP et ailleurs dans l’entreprise, capable de comprendre ses responsabilités de contrôle interne et d’en répondre. Attention, ça ne veut pas dire que personne n’était formé. Ça veut dire qu’il n’y en avait pas assez, et que les responsabilités n’étaient pas assez bien tenues. Et ça montre qu’une transformation ne peut pas reposer uniquement sur l’équipe informatique. Les métiers doivent comprendre leur nouveau rôle et être préparés avant la bascule, pas après.</aside>
+</section>
+<section class="slide" id="v3-controles" data-transition="push" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Faiblesse 3 sur 3</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">3. Des contrôles internes fragiles</h2>
+<p style="position:absolute;left:128px;top:240px;width:300px;font-size:24px;font-weight:600;color:#2D5F7A;background:#DCE8EE;padding:8px 20px;border-radius:999px">Axe : processus</p>
+<p data-build-in="fade 1 auto" style="position:absolute;left:128px;top:318px;width:1664px;font-size:32px;line-height:1.35;color:#3B404D">Revlon reconnaît des contrôles mal conçus ou mal appliqués sur :</p>
+<div data-build-in="pop 2 auto" style="position:absolute;left:128px;top:390px;width:392px;height:230px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span></div>
+<p style="font-size:32px;font-weight:700;line-height:1.2;color:#171A22">Stocks</p>
+</div>
+<div data-build-in="pop 3 auto" style="position:absolute;left:552px;top:390px;width:392px;height:230px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></span></div>
+<p style="font-size:32px;font-weight:700;line-height:1.2;color:#171A22">Créances clients</p>
+</div>
+<div data-build-in="pop 4 auto" style="position:absolute;left:976px;top:390px;width:392px;height:230px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span></div>
+<p style="font-size:32px;font-weight:700;line-height:1.2;color:#171A22">Ventes et coût des ventes</p>
+</div>
+<div data-build-in="pop 5 auto" style="position:absolute;left:1400px;top:390px;width:392px;height:230px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:32px">
+<div style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#F3E1DC;border-radius:50%"><span class="xi" style="color:#B4321F;width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span></div>
+<p style="font-size:32px;font-weight:700;line-height:1.2;color:#171A22">Rapprochements et écritures</p>
+</div>
+<div data-build-in="rise 6 auto" style="position:absolute;left:128px;top:650px;width:1664px;display:flex;flex-direction:row;align-items:center;gap:24px;background:#DCE8EE;border-radius:20px;padding:24px 36px">
+<span class="xi" style="color:#2D5F7A;width:44px;height:44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+<p style="flex:1;font-size:28px;line-height:1.4;color:#171A22"><b>Prudence :</b> ces constats concernent le contrôle interne. Ils ne prouvent pas, à eux seuls, la cause technique exacte de chaque blocage à l’usine.</p>
+</div>
+<p data-build-in="rise 7 auto" style="position:absolute;left:128px;top:812px;width:1664px;font-size:32px;font-weight:700;line-height:1.3;color:#B4321F">Les trois faiblesses se tiennent : c’est la préparation du déploiement qui est en cause, pas seulement le logiciel.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 4]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, 10-K 2018 (rapport de l’auditeur KPMG) · 12</p>
+<aside>[Membre 4] Troisième faiblesse : les contrôles. Revlon reconnaît des contrôles mal conçus ou mal appliqués sur les stocks, les créances clients, les ventes et le coût des ventes, mais aussi sur les rapprochements de comptes et les écritures manuelles. Donc le déploiement a fragilisé tout le dispositif de contrôle interne. Par contre, on reste prudents : ces constats parlent du contrôle interne, ils ne prouvent pas à eux seuls la cause technique de chaque blocage à l’usine. Si on met les trois ensemble : des risques mal anticipés, des responsabilités pas assez tenues, des contrôles qui lâchent. Ce qui est en cause, c’est la préparation du déploiement, pas seulement le logiciel. On a identifié les principales faiblesses. Reste une question : qu’est-ce que Revlon a fait pour corriger la situation, et qu’est-ce qu’on aurait fait différemment ? [Membre 5], à toi.</aside>
+</section>
+<section class="slide" id="v3-reponse" data-transition="push" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">La réponse de Revlon</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Comment Revlon a corrigé la situation</h2>
+<div data-build-in="left 1 auto" style="position:absolute;left:128px;top:296px;width:700px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#B4321F">2018 · faiblesse 1</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Risques mal évalués</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="fade 2 auto" style="position:absolute;left:848px;top:340px;width:56px;height:28px;background:#2D5F7A"></x-shape>
+<div data-build-in="right 3 auto" style="position:absolute;left:924px;top:296px;width:868px;display:flex;flex-direction:column;gap:6px;background:#DCE8EE;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#2D5F7A">2019 · mesure</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Risques réévalués et projets IT mieux surveillés</p>
+</div>
+<div data-build-in="left 4 auto" style="position:absolute;left:128px;top:450px;width:700px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#B4321F">2018 · faiblesse 2</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Pas assez de personnes formées</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="fade 5 auto" style="position:absolute;left:848px;top:494px;width:56px;height:28px;background:#2D5F7A"></x-shape>
+<div data-build-in="right 6 auto" style="position:absolute;left:924px;top:450px;width:868px;display:flex;flex-direction:column;gap:6px;background:#DCE8EE;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#2D5F7A">2019 · mesure</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Équipes renforcées et formées au contrôle interne</p>
+</div>
+<div data-build-in="left 7 auto" style="position:absolute;left:128px;top:604px;width:700px;display:flex;flex-direction:column;gap:6px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#B4321F">2018 · faiblesse 3</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Contrôles fragiles sur les flux clés</p>
+</div>
+<x-shape kind="arrow-right" data-build-in="fade 8 auto" style="position:absolute;left:848px;top:648px;width:56px;height:28px;background:#2D5F7A"></x-shape>
+<div data-build-in="right 9 auto" style="position:absolute;left:924px;top:604px;width:868px;display:flex;flex-direction:column;gap:6px;background:#DCE8EE;border-radius:20px;padding:20px 32px">
+<p style="font-size:24px;font-weight:700;color:#2D5F7A">2019 · mesure</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22">Nouveaux contrôles (stocks, ventes, créances, rapprochements) et processus documentés</p>
+</div>
+<div data-build-in="pop 10 auto" style="position:absolute;left:128px;top:780px;width:1664px;display:flex;flex-direction:row;align-items:center;gap:20px;background:#2D5F7A;border-radius:20px;padding:20px 32px">
+<span class="xi" style="color:#FFFDF9;width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+<p style="flex:1;font-size:28px;font-weight:600;line-height:1.35;color:#FFFDF9">Fin 2019 : Revlon juge son contrôle interne sur l’information financière de nouveau efficace.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 5]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Source : Revlon, 10-K 2019 · 13</p>
+<aside>[Membre 5] Ce qui est intéressant, c’est que Revlon a réagi, et qu’elle l’a documenté. En 2019, elle répond point par point aux trois faiblesses : elle renforce l’évaluation des risques et surveille mieux ses projets informatiques, elle renforce et forme ses équipes de contrôle, et elle met en place de nouveaux contrôles sur les stocks, les ventes et les créances, avec des processus documentés. Résultat : fin 2019, Revlon juge son contrôle interne sur l’information financière de nouveau efficace. Attention, ça porte sur les contrôles financiers : ça ne veut pas dire que tous les problèmes opérationnels ont disparu au même moment. Mais tout ça, c’est après coup. La vraie question, c’est : qu’est-ce qui aurait permis d’éviter le problème ?</aside>
+</section>
+<section class="slide" id="v3-decisions" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Nos enseignements</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Trois décisions pour sécuriser la bascule</h2>
+<div data-build-in="rise 1 auto" style="position:absolute;left:128px;top:300px;width:533px;height:520px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:36px">
+<p style="font-size:72px;font-weight:800;line-height:1;color:#B4321F">1</p>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#171A22">Tester avant de basculer</h3>
+<p style="font-size:28px;line-height:1.4;color:#3B404D">Tester des scénarios complets, de la production à la livraison, avec des critères clairs pour dire go ou no-go.</p>
+<div style="flex:1"></div>
+<p style="align-self:start;font-size:24px;font-weight:600;color:#2D5F7A;background:#DCE8EE;padding:6px 16px;border-radius:999px">Répond à la faiblesse 1</p>
+</div>
+<div data-build-in="rise 2 auto" style="position:absolute;left:693px;top:300px;width:533px;height:520px;display:flex;flex-direction:column;gap:16px;background:#FFFDF9;border:1px solid #E5DED2;border-radius:24px;padding:36px">
+<p style="font-size:72px;font-weight:800;line-height:1;color:#B4321F">2</p>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#171A22">Préparer les équipes</h3>
+<p style="font-size:28px;line-height:1.4;color:#3B404D">Former les utilisateurs, clarifier qui contrôle quoi et les accompagner dès les premiers jours.</p>
+<div style="flex:1"></div>
+<p style="align-self:start;font-size:24px;font-weight:600;color:#2D5F7A;background:#DCE8EE;padding:6px 16px;border-radius:999px">Répond à la faiblesse 2</p>
+</div>
+<div data-build-in="rise 3 auto" style="position:absolute;left:1258px;top:300px;width:533px;height:520px;display:flex;flex-direction:column;gap:16px;background:#171A22;border-radius:24px;padding:36px">
+<p style="font-size:72px;font-weight:800;line-height:1;color:#E8705A">3</p>
+<h3 style="font-size:36px;font-weight:700;line-height:1.2;color:#F7F4EF">Prévoir le scénario d’échec</h3>
+<p style="font-size:28px;line-height:1.4;color:#D6D0C5">Démarrer progressivement, surveiller de près stocks et commandes, et avoir un plan de continuité prêt.</p>
+<div style="flex:1"></div>
+<p style="align-self:start;font-size:24px;font-weight:600;color:#14171F;background:#E8705A;padding:6px 16px;border-radius:999px">Répond à la faiblesse 3</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">[Membre 5]</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">14</p>
+<aside>[Membre 5] Si on devait retenir trois décisions qui auraient pu sécuriser la bascule. Un : tester avant de basculer, avec des scénarios complets, de la production jusqu’à la livraison, et des critères clairs pour dire « on y va » ou « on attend ». Deux : préparer les équipes, les former, clarifier qui contrôle quoi, et les accompagner dès les premiers jours. Trois : prévoir le scénario d’échec, en démarrant progressivement quand c’est possible, en surveillant de près les stocks et les commandes, et en ayant un plan de continuité prêt. Chaque décision répond à une des trois faiblesses qu’on a vues. Attention : ce sont nos recommandations à partir du cas, pas une liste de ce que Revlon aurait oublié de faire. Le plan complet, on le développera dans notre projet.</aside>
+</section>
+<section class="slide" id="v2-conclusion" data-transition="fade" style="background:#14171F;color:#F7F4EF;font-family:'Inter', Arial, sans-serif;padding:128px">
+<iframe class="embed" title="Animation du convoyeur" sandbox="allow-scripts" style="position:absolute;left:960px;top:0px;width:960px;height:1080px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+var M=&#x27;flow&#x27;;
+var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=960,H=1080;
+function rs(){var d=window.devicePixelRatio||1;W=c.clientWidth||960;H=c.clientHeight||1080;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+rs();window.addEventListener(&#x27;resize&#x27;,rs);
+var off=0,last=0,t0=0,S=200,BW=104,BH=76;
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath()}
+function fr(now){if(!t0){t0=now;last=now}
+var dt=Math.min(0.05,(now-last)/1000);last=now;
+var T=((now-t0)/1000)%8,sp=1,jam=false,a=1;
+if(M===&#x27;jam&#x27;){if(T&gt;=4){if(4.5&gt;T){sp=1-(T-4)/0.5;jam=true}else if(7&gt;T){sp=0;jam=true}else{a=Math.min(1,Math.abs(T-7.5)*2)}}}
+off+=sp*70*dt;
+g.clearRect(0,0,W,H);
+var by=H*0.64,gx=W*0.5,x0=60,x1=W-20;
+if(jam){var gr=g.createRadialGradient(gx,by-60,10,gx,by-60,420);gr.addColorStop(0,&#x27;rgba(232,112,90,0.22)&#x27;);gr.addColorStop(1,&#x27;rgba(232,112,90,0)&#x27;);g.fillStyle=gr;g.fillRect(0,0,W,H)}
+g.fillStyle=&#x27;rgba(255,255,255,0.06)&#x27;;g.fillRect(0,by+170,W,2);
+g.fillStyle=&#x27;#262B37&#x27;;g.fillRect(x0+40,by+28,12,140);g.fillRect(x1-60,by+28,12,140);
+g.fillStyle=&#x27;#2E3442&#x27;;rr(x0,by,x1-x0,28,14);g.fill();
+var n=Math.floor((x1-x0-28)/56),st=(x1-x0-28)/n,an=off/10;
+for(var i=0;n&gt;=i;i++){var rx=x0+14+i*st,ry=by+14;g.fillStyle=&#x27;#4A5164&#x27;;g.beginPath();g.arc(rx,ry,9,0,6.2832);g.fill();g.strokeStyle=&#x27;#1B1F2A&#x27;;g.lineWidth=2;g.beginPath();g.moveTo(rx-Math.cos(an)*7,ry-Math.sin(an)*7);g.lineTo(rx+Math.cos(an)*7,ry+Math.sin(an)*7);g.stroke()}
+var cnt=Math.ceil((W+2*S)/S),L=cnt*S,near=-1,nd=1e9,xs=[];
+for(var i=0;cnt&gt;i;i++){var x=((i*S+off)%L)-S;xs.push(x);var dd=Math.abs(x+BW/2-gx);if(nd&gt;dd){nd=dd;near=i}}
+g.globalAlpha=a;
+for(var i=0;cnt&gt;i;i++){var x=xs[i];if(x0-BW&gt;x)continue;if(x&gt;x1)continue;var red=jam?(i===near):false;
+g.fillStyle=&#x27;rgba(0,0,0,0.3)&#x27;;rr(x+8,by-6,BW,8,4);g.fill();
+g.fillStyle=red?&#x27;#E8705A&#x27;:&#x27;#E9E2D6&#x27;;rr(x,by-BH,BW,BH,10);g.fill();
+g.fillStyle=red?&#x27;#B4321F&#x27;:&#x27;#CFC5B4&#x27;;g.fillRect(x+BW/2-9,by-BH,18,BH)}
+g.globalAlpha=1;
+g.fillStyle=&#x27;#3A4150&#x27;;g.fillRect(gx-BW/2-30,by-210,14,210);g.fillRect(gx+BW/2+16,by-210,14,210);rr(gx-BW/2-36,by-226,BW+72,22,8);g.fill();
+var lc=jam?&#x27;#E8705A&#x27;:&#x27;#6FCF97&#x27;,pl=jam?(0.55+0.45*Math.sin(now/110)):1;
+g.globalAlpha=pl;g.fillStyle=lc;g.beginPath();g.arc(gx,by-262,16,0,6.2832);g.fill();g.globalAlpha=1;
+if(jam){var k=((now/1000)%1.2)/1.2;g.strokeStyle=&#x27;rgba(232,112,90,&#x27;+((1-k)*0.8)+&#x27;)&#x27;;g.lineWidth=4;g.beginPath();g.arc(gx,by-BH/2,64+k*150,0,6.2832);g.stroke()}
+if(M===&#x27;flow&#x27;){if(36&gt;nd){var k2=1-nd/36;g.strokeStyle=&#x27;rgba(111,207,151,&#x27;+(k2*0.7)+&#x27;)&#x27;;g.lineWidth=4;g.beginPath();g.arc(gx,by-BH/2,74+(1-k2)*50,0,6.2832);g.stroke()}}
+requestAnimationFrame(fr)}
+requestAnimationFrame(fr);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p data-build-in="rise 1 auto" style="position:absolute;left:128px;top:236px;width:800px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#E8705A">Conclusion</p>
+<h2 data-build-in="rise 2 auto" style="position:absolute;left:128px;top:284px;width:800px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#F7F4EF">Un ERP ne réussit pas simplement parce qu’il démarre.</h2>
+<p data-build-in="rise 3 auto" style="position:absolute;left:128px;top:520px;width:780px;font-size:32px;line-height:1.4;color:#D6D0C5">Chez Revlon, au-delà du logiciel : des risques mal évalués, des équipes pas assez préparées et des contrôles fragiles.</p>
+<p data-build-in="pop 4 auto" style="position:absolute;left:128px;top:700px;width:780px;font-size:28px;font-weight:600;line-height:1.35;color:#F7F4EF;background:#B4321F;padding:18px 28px;border-radius:20px">Réussir une transformation, c’est continuer à fonctionner pendant le changement.</p>
+<p data-build-in="fade 5 auto" style="position:absolute;left:128px;top:860px;width:780px;font-size:44px;font-weight:800;line-height:1.2;color:#F7F4EF">Merci. Des questions ?</p>
+<aside>[Membre 5] Pour conclure : un ERP ne réussit pas simplement parce qu’il démarre. Chez Revlon, le déploiement de SAP a perturbé une activité industrielle essentielle. Et au-delà du problème technique, le cas montre des faiblesses dans la gestion des risques, la préparation des équipes et les contrôles internes. Au début, on vous a montré une chaîne qui se bloquait. Voilà ce qu’on veut voir à la place : une chaîne qui continue de tourner pendant le changement. C’est ça, pour nous, une transformation digitale réussie. Merci pour votre attention, on est prêts pour vos questions.</aside>
+</section>
+<section class="slide" id="v3-sources" data-transition="fade" style="background:#F7F4EF;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Annexe</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">Nos sources</h2>
+<div style="position:absolute;left:128px;top:280px;width:800px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:28px;font-weight:700;color:#B4321F">Revlon, rapports annuels (SEC)</h3>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://www.sec.gov/Archives/edgar/data/0000890547/000089054718000002/rcpc201710-k.htm">10-K 2017</a> (mars 2018) : ERP SAP lancé aux États-Unis en février 2018, perturbations à Oxford</p>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://www.sec.gov/Archives/edgar/data/887921/000088792119000004/rev201810-k.htm">10-K 2018</a> (mars 2019) : 64 M$, 53,6 M$, les trois faiblesses, Oxford fin 2018</p>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://www.sec.gov/Archives/edgar/data/887921/000088792120000006/rev-20191231.htm">10-K 2019</a> (2020) : mesures correctives, contrôle jugé efficace fin 2019</p>
+<h3 style="font-size:28px;font-weight:700;color:#B4321F">Décision de justice</h3>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://stblaw.com/docs/default-source/court-decisions/lachman-v-revlon.pdf">Lachman v. Revlon</a>, EDNY, 17 sept. 2020 : choix de SAP en 2014, déclaration du 10 mai 2018, baisse de 6,9 %. Plainte rejetée : allégations non prouvées.</p>
+</div>
+<div style="position:absolute;left:992px;top:280px;width:800px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:28px;font-weight:700;color:#B4321F">Presse</h3>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://finance.yahoo.com/news/revlon-finds-material-weakness-financial-220515196.html">Reuters</a>, 18 mars 2019 : annonce de la faiblesse du contrôle interne</p>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://www.cnbc.com/2018/05/23/revlon-names-debra-perelman-as-ceo.html">CNBC</a>, 23 mai 2018 : Debra Perelman nommée PDG</p>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://ie.fashionnetwork.com/news/Revlon-completes-elizabeth-arden-purchase,729825.html">FashionNetwork</a>, sept. 2016 : rachat d’Elizabeth Arden</p>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://www.glossy.co/beauty/mounting-debt-and-supply-chain-problems-lead-revlon-inc-to-bankruptcy/">Glossy</a>, juin 2022 : faillite de Revlon (annexe)</p>
+<h3 style="font-size:28px;font-weight:700;color:#B4321F">Étude de cas</h3>
+<p style="font-size:24px;line-height:1.35;color:#3B404D"><a href="https://icmrindia.org/Casestudies/catalogue/IT%20and%20Systems/erp-implementation-failure-at-revlon-excerpts.htm">ICMR</a>, « ERP Implementation Failure at Revlon »</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1200px;font-size:24px;color:#5F6473">Module Transformation Digitale · Pr. Asmae EL MEZOUARI · ENSAO Oujda</p>
+<p style="position:absolute;right:128px;bottom:64px;width:300px;font-size:24px;text-align:right;color:#5F6473">16</p>
+<aside>Slide de sources, à garder affichée pendant les questions si la prof demande d’où vient un chiffre. Les liens sont cliquables.</aside>
+</section>
+<section class="slide" id="v3-annexe" data-transition="fade" style="background:#EEE8DE;color:#171A22;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px">
+<p style="position:absolute;left:128px;top:104px;width:1100px;font-size:24px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#B4321F">Annexe · Si on nous pose la question</p>
+<h2 style="position:absolute;left:128px;top:148px;width:1664px;font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#171A22">SAP a-t-il causé la faillite de 2022 ?</h2>
+<div style="position:absolute;left:128px;top:300px;width:640px;display:flex;flex-direction:column;gap:16px;background:#171A22;border-radius:24px;padding:40px">
+<p style="font-size:24px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#E8705A">Juin 2022</p>
+<p style="font-size:44px;font-weight:800;line-height:1.2;color:#F7F4EF">Revlon se déclare en faillite aux États-Unis</p>
+<p style="font-size:24px;line-height:1.4;color:#B8B2A7">Procédure du « chapitre 11 » : l’entreprise continue de tourner pendant qu’elle renégocie sa dette.</p>
+</div>
+<div style="position:absolute;left:840px;top:300px;width:952px;display:flex;flex-direction:column;gap:14px">
+<p style="font-size:32px;font-weight:700;color:#171A22">Les causes citées par la presse</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22;background:#F7F4EF;border-radius:16px;padding:16px 24px">Une dette d’environ 3,7 milliards de dollars</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22;background:#F7F4EF;border-radius:16px;padding:16px 24px">La pandémie de Covid-19</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22;background:#F7F4EF;border-radius:16px;padding:16px 24px">Les problèmes d’approvisionnement</p>
+<p style="font-size:28px;line-height:1.4;color:#171A22;background:#F7F4EF;border-radius:16px;padding:16px 24px">La concurrence des nouvelles marques</p>
+</div>
+<p style="position:absolute;left:128px;top:780px;width:1664px;font-size:32px;font-weight:700;line-height:1.35;color:#2D5F7A">Notre réponse : non. L’échec SAP a fragilisé Revlon en 2018–2019, mais ce n’est qu’un facteur parmi d’autres.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:700px;font-size:24px;color:#5F6473">Slide de réserve</p>
+<p style="position:absolute;right:128px;bottom:64px;width:900px;font-size:24px;text-align:right;color:#5F6473">Sources : AP, Glossy (2022) · 17</p>
+<aside>Slide de réserve, à montrer seulement si on nous demande si SAP a causé la faillite de Revlon. Réponse : non, pas directement. En juin 2022, Revlon se met sous la protection du chapitre 11. Les causes citées sont surtout une dette d’environ 3,7 milliards de dollars, la pandémie, les problèmes d’approvisionnement et la concurrence. L’échec SAP a fragilisé l’entreprise en 2018 et 2019, mais ce n’est qu’un facteur parmi d’autres.</aside>
+</section>
+</div></div>
+<div id="bar"></div>
+<div id="notes" role="note"><div class="h">Notes de présentation</div><div id="notesText"></div></div>
+<div id="hint">← → pour naviguer · F plein écran · N notes</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var bar=document.getElementById('bar'),notes=document.getElementById('notes'),notesText=document.getElementById('notesText');
+  var cur=-1,reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var KF={
+    fade:[{opacity:0},{opacity:1}],
+    rise:[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],
+    pop:[{opacity:0,transform:'scale(.88)'},{opacity:1,transform:'none'}],
+    left:[{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'none'}],
+    right:[{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'none'}],
+    drop:[{opacity:0,transform:'translateY(-40px)'},{opacity:1,transform:'none'}],
+    scale:[{opacity:0,transform:'scale(1.08)'},{opacity:1,transform:'none'}]
+  };
+  function fit(){
+    var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    stage.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  function builds(sl){
+    var els=sl.querySelectorAll('[data-build-in]');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.getAnimations){el.getAnimations().forEach(function(a){a.cancel()})}
+      if(reduce||!el.animate)continue;
+      var p=el.getAttribute('data-build-in').split(/\s+/);
+      var kind=KF[p[0]]?p[0]:'fade',order=parseInt(p[1]||'1',10)||1;
+      el.animate(KF[kind],{duration:650,delay:250+(order-1)*230,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    }
+  }
+  function show(n){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    if(n===cur)return;
+    var fwd=n>cur,next=slides[n];
+    if(cur>=0)slides[cur].classList.remove('active');
+    if(next.getAttribute('data-transition')==='push'){
+      next.classList.remove('from-right','from-left');
+      next.classList.add(fwd?'from-right':'from-left');
+      void next.offsetWidth;
+      next.classList.remove('from-right','from-left');
+    }
+    next.classList.add('active');
+    builds(next);
+    cur=n;
+    bar.style.width=((n+1)/slides.length*100)+'%';
+    var a=next.querySelector('aside');
+    notesText.textContent=a?a.textContent:'';
+    if(location.hash!=='#'+(n+1))history.replaceState(null,'','#'+(n+1));
+  }
+  function fromHash(){var k=parseInt(location.hash.slice(1),10);return isNaN(k)?0:k-1}
+  function fs(){
+    var d=document;
+    if(!d.fullscreenElement&&!d.webkitFullscreenElement){var e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)}
+    else{(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d)}
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();show(cur+1)}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();show(cur-1)}
+    else if(k==='Home'){show(0)}
+    else if(k==='End'){show(slides.length-1)}
+    else if(k==='f'||k==='F'){fs()}
+    else if(k==='n'||k==='N'){notes.classList.toggle('show')}
+    else if(k==='g'||k==='G'){var v=prompt('Aller à la diapositive (1–'+slides.length+') :');var t=parseInt(v,10);if(!isNaN(t))show(t-1)}
+  });
+  document.getElementById('viewport').addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('a'))return;
+    show(e.clientX<window.innerWidth*0.25?cur-1:cur+1);
+  });
+  var tx=null;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;
+    if(Math.abs(dx)>40)show(dx<0?cur+1:cur-1);
+  },{passive:true});
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',function(){show(fromHash())});
+  fit();show(fromHash());
+  setTimeout(function(){document.getElementById('hint').style.opacity='0'},5000);
+})();
+</script>
+</body>
+</html>
